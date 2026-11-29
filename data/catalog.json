@@ -1,0 +1,801 @@
+{
+  "jobs": [
+    {
+      "type": "enterprise",
+      "district": "余杭区",
+      "category": "产品经理",
+      "industry": "企业服务",
+      "education": "本科",
+      "experience": "3–5年",
+      "salary": "22–35K",
+      "salaryMin": 22000,
+      "salaryMax": 35000,
+      "deadline": "",
+      "demo": true,
+      "color": "#3869e6",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "B端产品",
+        "SaaS",
+        "全职"
+      ],
+      "duties": [
+        "负责企业协作产品的需求调研、原型设计和上线复盘，与设计和工程团队制定交付计划。"
+      ],
+      "requirements": [
+        "具备企业服务产品经验，能通过用户访谈和行为数据判断需求优先级。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "product",
+      "title": "高级产品经理",
+      "company": "弧光科技",
+      "city": "杭州",
+      "logo": "弧",
+      "sources": [
+        {
+          "id": "demo-product-employer",
+          "name": "企业招聘页",
+          "publisher": "弧光科技",
+          "url": "",
+          "salary": "22–35K",
+          "status": "open",
+          "publishedAt": "2026-11-25",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        },
+        {
+          "id": "demo-product-feed",
+          "name": "合作职位库",
+          "publisher": "示例合作方",
+          "url": "",
+          "salary": "综合月薪 24–37K",
+          "status": "open",
+          "publishedAt": "2026-11-23",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "",
+      "category": "研发",
+      "industry": "跨境电商",
+      "education": "本科及以上",
+      "experience": "5年以上",
+      "salary": "未披露",
+      "salaryMin": null,
+      "salaryMax": null,
+      "deadline": "",
+      "demo": false,
+      "color": "#267965",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "TypeScript",
+        "React",
+        "电商"
+      ],
+      "duties": [
+        "开发商业运营平台，改进营销流程和内部工具，并负责前后端服务性能。"
+      ],
+      "requirements": [
+        "五年以上工作经验，其中两年以上为全职全栈开发。熟悉 TypeScript、Next.js 和电商业务模型。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "gh-zennioptical-5288093008",
+      "title": "全栈工程师",
+      "city": "上海",
+      "company": "Zenni Optical",
+      "logo": "Z",
+      "sources": [
+        {
+          "id": "gh-zennioptical-5288093008",
+          "name": "Greenhouse",
+          "publisher": "Zenni Optical",
+          "url": "https://job-boards.greenhouse.io/zennioptical/jobs/5288093008",
+          "salary": "未披露",
+          "status": "open",
+          "publishedAt": "",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "滨江区",
+      "category": "数据分析",
+      "industry": "互联网",
+      "education": "本科",
+      "experience": "1–3年",
+      "salary": "16–25K",
+      "salaryMin": 16000,
+      "salaryMax": 25000,
+      "deadline": "",
+      "demo": true,
+      "color": "#7048b2",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "SQL",
+        "数据分析",
+        "业务增长"
+      ],
+      "duties": [
+        "围绕客户留存和转化整理指标，构建看板并向业务团队解释分析结果。"
+      ],
+      "requirements": [
+        "熟悉 SQL 与统计方法，有跨团队沟通及指标口径管理经验。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "analyst",
+      "title": "商业数据分析师",
+      "company": "云栖数科",
+      "city": "杭州",
+      "logo": "云",
+      "sources": [
+        {
+          "id": "demo-analyst-employer",
+          "name": "企业招聘页",
+          "publisher": "云栖数科",
+          "url": "",
+          "salary": "16–25K",
+          "status": "open",
+          "publishedAt": "2026-11-25",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        },
+        {
+          "id": "demo-analyst-feed",
+          "name": "合作职位库",
+          "publisher": "示例合作方",
+          "url": "",
+          "salary": "综合月薪 18–27K",
+          "status": "closed",
+          "publishedAt": "2026-11-23",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "徐汇区",
+      "category": "设计",
+      "industry": "互联网",
+      "education": "本科",
+      "experience": "3–5年",
+      "salary": "18–30K",
+      "salaryMin": 18000,
+      "salaryMax": 30000,
+      "deadline": "",
+      "demo": true,
+      "color": "#db683b",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "交互设计",
+        "用户研究",
+        "Figma"
+      ],
+      "duties": [
+        "参与核心产品的交互设计、可用性测试及设计系统维护。"
+      ],
+      "requirements": [
+        "能以作品集阐明设计过程，理解前端开发约束。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "design",
+      "title": "用户体验设计师",
+      "company": "原点设计",
+      "city": "上海",
+      "logo": "原",
+      "sources": [
+        {
+          "id": "demo-design-employer",
+          "name": "企业招聘页",
+          "publisher": "原点设计",
+          "url": "",
+          "salary": "18–30K",
+          "status": "open",
+          "publishedAt": "2026-11-25",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        },
+        {
+          "id": "demo-design-feed",
+          "name": "合作职位库",
+          "publisher": "示例合作方",
+          "url": "",
+          "salary": "综合月薪 20–32K",
+          "status": "open",
+          "publishedAt": "2026-11-23",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "",
+      "category": "研发",
+      "industry": "游戏",
+      "education": "本科或同等背景",
+      "experience": "未披露",
+      "salary": "未披露",
+      "salaryMin": null,
+      "salaryMax": null,
+      "deadline": "",
+      "demo": false,
+      "color": "#7943a6",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "Unity",
+        "C#",
+        "移动端"
+      ],
+      "duties": [
+        "开发游戏客户端组件，与服务端和设计团队协作优化移动平台运行表现。上海办公室每周现场工作五天。"
+      ],
+      "requirements": [
+        "具有 Unity 与 C# 商业游戏开发经验，能够用普通话和英语开展工作。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "gh-scopely-5196206008",
+      "title": "游戏客户端工程师",
+      "city": "上海",
+      "company": "Scopely",
+      "logo": "S",
+      "sources": [
+        {
+          "id": "gh-scopely-5196206008",
+          "name": "Greenhouse",
+          "publisher": "Scopely",
+          "url": "https://job-boards.greenhouse.io/scopely/jobs/5196206008",
+          "salary": "未披露",
+          "status": "open",
+          "publishedAt": "",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "public",
+      "district": "",
+      "category": "科研",
+      "industry": "科研院所",
+      "education": "博士",
+      "experience": "未披露",
+      "salary": "见公告",
+      "salaryMin": null,
+      "salaryMax": null,
+      "deadline": "2026-12-04",
+      "demo": false,
+      "color": "#176d68",
+      "updatedAt": "2026-11-19",
+      "tags": [
+        "事业单位",
+        "博士",
+        "科研岗"
+      ],
+      "duties": [
+        "开展新兴技术治理、数字经济和人工智能领域的政策研究。"
+      ],
+      "requirements": [
+        "国际关系、全球治理、数字技术、人工智能或数据治理等交叉背景",
+        "近五年以独立作者或第一作者身份发表至少两篇 CSSCI 期刊论文。"
+      ],
+      "changes": [],
+      "publicInfo": {
+        "code": "岗位二",
+        "major": "国际关系、全球治理、数字技术、人工智能或数据治理等交叉背景",
+        "audience": "面向社会",
+        "attachmentLabel": "应聘报名表",
+        "attachmentUrl": "https://rsj.sh.gov.cn/cmsres/b1/b15b23d7d9b84b3f841440b8ecac9133/3accf8c49b9a1e0cb9184bda76eb6e42.docx",
+        "contact": "021-54614900 转 8208",
+        "method": "按原公告要求将报名表及材料发送至 zhaopin@siis.org.cn，邮件主题填写姓名和研究方向。",
+        "start": "2026-11-19",
+        "conditions": [
+          "具有中华人民共和国国籍，1988年1月1日后出生。",
+          "须具备公告所列外语、科研能力，资格以单位审核为准。"
+        ]
+      },
+      "id": "siis-2026-ai",
+      "title": "科研岗 · 人工智能与国际治理",
+      "company": "上海国际问题研究院",
+      "city": "上海",
+      "logo": "研",
+      "sources": [
+        {
+          "id": "siis-2026-ai-rsj",
+          "name": "上海市人社局",
+          "publisher": "上海国际问题研究院",
+          "url": "https://rsj.sh.gov.cn/tzpgg_17408/20261118/t0035_1444802.html",
+          "salary": "见公告",
+          "status": "open",
+          "publishedAt": "2026-11-19",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "",
+      "category": "运营",
+      "industry": "跨境电商",
+      "education": "未披露",
+      "experience": "5年以上",
+      "salary": "未披露",
+      "salaryMin": null,
+      "salaryMax": null,
+      "deadline": "",
+      "demo": false,
+      "color": "#267965",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "电商运营",
+        "商品策略",
+        "数据分析"
+      ],
+      "duties": [
+        "面向北美市场优化移动端商品陈列和推广节奏，跟踪转换、销售和库存指标。"
+      ],
+      "requirements": [
+        "五年以上跨境电商经验，熟悉眼镜或时尚配饰品类，能够用英语工作。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "gh-zennioptical-5189138008",
+      "title": "跨境电商商品运营",
+      "city": "上海",
+      "company": "Zenni Optical",
+      "logo": "Z",
+      "sources": [
+        {
+          "id": "gh-zennioptical-5189138008",
+          "name": "Greenhouse",
+          "publisher": "Zenni Optical",
+          "url": "https://job-boards.greenhouse.io/zennioptical/jobs/5189138008",
+          "salary": "未披露",
+          "status": "open",
+          "publishedAt": "",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "南山区",
+      "category": "研发",
+      "industry": "云计算",
+      "education": "本科",
+      "experience": "3–5年",
+      "salary": "25–40K",
+      "salaryMin": 25000,
+      "salaryMax": 40000,
+      "deadline": "",
+      "demo": true,
+      "color": "#268b96",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "Java",
+        "分布式",
+        "云服务"
+      ],
+      "duties": [
+        "设计高可用的内部服务，维护接口性能监控与故障恢复流程。"
+      ],
+      "requirements": [
+        "掌握关系数据库、异步任务与常见后端开发工具。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "java",
+      "title": "后端开发工程师",
+      "company": "青屿云计算",
+      "city": "深圳",
+      "logo": "屿",
+      "sources": [
+        {
+          "id": "demo-java-employer",
+          "name": "企业招聘页",
+          "publisher": "青屿云计算",
+          "url": "",
+          "salary": "25–40K",
+          "status": "open",
+          "publishedAt": "2026-11-25",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        },
+        {
+          "id": "demo-java-feed",
+          "name": "合作职位库",
+          "publisher": "示例合作方",
+          "url": "",
+          "salary": "综合月薪 27–42K",
+          "status": "open",
+          "publishedAt": "2026-11-23",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "高新区",
+      "category": "运营",
+      "industry": "文化传媒",
+      "education": "本科",
+      "experience": "应届生",
+      "salary": "8–12K",
+      "salaryMin": 8000,
+      "salaryMax": 12000,
+      "deadline": "",
+      "demo": true,
+      "color": "#c26355",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "内容策划",
+        "校招",
+        "全职"
+      ],
+      "duties": [
+        "策划专题内容、维护社群活动并复盘互动表现。"
+      ],
+      "requirements": [
+        "具备文字表达能力，能独立完成选题与内容排期。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "operation",
+      "title": "内容运营专员",
+      "company": "拾光文化",
+      "city": "成都",
+      "logo": "拾",
+      "sources": [
+        {
+          "id": "demo-operation-employer",
+          "name": "企业招聘页",
+          "publisher": "拾光文化",
+          "url": "",
+          "salary": "8–12K",
+          "status": "open",
+          "publishedAt": "2026-11-25",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        },
+        {
+          "id": "demo-operation-feed",
+          "name": "合作职位库",
+          "publisher": "示例合作方",
+          "url": "",
+          "salary": "综合月薪 10–14K",
+          "status": "open",
+          "publishedAt": "2026-11-23",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "public",
+      "district": "",
+      "category": "科研",
+      "industry": "科研院所",
+      "education": "硕士",
+      "experience": "未披露",
+      "salary": "见公告",
+      "salaryMin": null,
+      "salaryMax": null,
+      "deadline": "2026-12-04",
+      "demo": false,
+      "color": "#176d68",
+      "updatedAt": "2026-11-19",
+      "tags": [
+        "事业单位",
+        "硕士",
+        "科研岗"
+      ],
+      "duties": [
+        "开展经济、产业与金融相关研究，形成政策分析成果。"
+      ],
+      "requirements": [
+        "理论经济学（0201）、应用经济学（0202）等",
+        "在硕士期间发表相关论文或参与重要课题研究者优先。"
+      ],
+      "changes": [],
+      "publicInfo": {
+        "code": "岗位四",
+        "major": "理论经济学（0201）、应用经济学（0202）等",
+        "audience": "面向社会",
+        "attachmentLabel": "应聘报名表",
+        "attachmentUrl": "https://rsj.sh.gov.cn/cmsres/b1/b15b23d7d9b84b3f841440b8ecac9133/3accf8c49b9a1e0cb9184bda76eb6e42.docx",
+        "contact": "021-54614900 转 8208",
+        "method": "按原公告要求将报名表及材料发送至 zhaopin@siis.org.cn，邮件主题填写姓名和研究方向。",
+        "start": "2026-11-19",
+        "conditions": [
+          "具有中华人民共和国国籍，1988年1月1日后出生。",
+          "须具备公告所列外语、科研能力，资格以单位审核为准。"
+        ]
+      },
+      "id": "siis-2026-economy",
+      "title": "科研岗 · 经济研究",
+      "company": "上海国际问题研究院",
+      "city": "上海",
+      "logo": "研",
+      "sources": [
+        {
+          "id": "siis-2026-economy-rsj",
+          "name": "上海市人社局",
+          "publisher": "上海国际问题研究院",
+          "url": "https://rsj.sh.gov.cn/tzpgg_17408/20261118/t0035_1444802.html",
+          "salary": "见公告",
+          "status": "open",
+          "publishedAt": "2026-11-19",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "public",
+      "district": "",
+      "category": "科研",
+      "industry": "科研院所",
+      "education": "博士",
+      "experience": "未披露",
+      "salary": "见公告",
+      "salaryMin": null,
+      "salaryMax": null,
+      "deadline": "2026-12-04",
+      "demo": false,
+      "color": "#176d68",
+      "updatedAt": "2026-11-19",
+      "tags": [
+        "事业单位",
+        "博士",
+        "科研岗"
+      ],
+      "duties": [
+        "研究中国与东南亚国家关系，开展区域国别研究。"
+      ],
+      "requirements": [
+        "东南亚区域国别研究",
+        "近五年以独立作者或第一作者身份发表至少两篇 CSSCI 期刊论文。"
+      ],
+      "changes": [],
+      "publicInfo": {
+        "code": "岗位三",
+        "major": "东南亚区域国别研究",
+        "audience": "面向社会",
+        "attachmentLabel": "应聘报名表",
+        "attachmentUrl": "https://rsj.sh.gov.cn/cmsres/b1/b15b23d7d9b84b3f841440b8ecac9133/3accf8c49b9a1e0cb9184bda76eb6e42.docx",
+        "contact": "021-54614900 转 8208",
+        "method": "按原公告要求将报名表及材料发送至 zhaopin@siis.org.cn，邮件主题填写姓名和研究方向。",
+        "start": "2026-11-19",
+        "conditions": [
+          "具有中华人民共和国国籍，1988年1月1日后出生。",
+          "须具备公告所列外语、科研能力，资格以单位审核为准。"
+        ]
+      },
+      "id": "siis-2026-sea",
+      "title": "科研岗 · 东南亚研究",
+      "company": "上海国际问题研究院",
+      "city": "上海",
+      "logo": "研",
+      "sources": [
+        {
+          "id": "siis-2026-sea-rsj",
+          "name": "上海市人社局",
+          "publisher": "上海国际问题研究院",
+          "url": "https://rsj.sh.gov.cn/tzpgg_17408/20261118/t0035_1444802.html",
+          "salary": "见公告",
+          "status": "open",
+          "publishedAt": "2026-11-19",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "public",
+      "district": "",
+      "category": "科研",
+      "industry": "科研院所",
+      "education": "博士",
+      "experience": "未披露",
+      "salary": "见公告",
+      "salaryMin": null,
+      "salaryMax": null,
+      "deadline": "2026-12-04",
+      "demo": false,
+      "color": "#176d68",
+      "updatedAt": "2026-11-19",
+      "tags": [
+        "事业单位",
+        "博士",
+        "科研岗"
+      ],
+      "duties": [
+        "围绕台湾地区政治经济和科技产业开展研究。"
+      ],
+      "requirements": [
+        "台湾政治、经济、科技相关研究方向",
+        "近五年以独立作者或第一作者身份发表至少两篇 CSSCI 期刊论文。"
+      ],
+      "changes": [],
+      "publicInfo": {
+        "code": "岗位一",
+        "major": "台湾政治、经济、科技相关研究方向",
+        "audience": "面向社会",
+        "attachmentLabel": "应聘报名表",
+        "attachmentUrl": "https://rsj.sh.gov.cn/cmsres/b1/b15b23d7d9b84b3f841440b8ecac9133/3accf8c49b9a1e0cb9184bda76eb6e42.docx",
+        "contact": "021-54614900 转 8208",
+        "method": "按原公告要求将报名表及材料发送至 zhaopin@siis.org.cn，邮件主题填写姓名和研究方向。",
+        "start": "2026-11-19",
+        "conditions": [
+          "具有中华人民共和国国籍，1988年1月1日后出生。",
+          "须具备公告所列外语、科研能力，资格以单位审核为准。"
+        ]
+      },
+      "id": "siis-2026-taiwan",
+      "title": "科研岗 · 台湾研究",
+      "company": "上海国际问题研究院",
+      "city": "上海",
+      "logo": "研",
+      "sources": [
+        {
+          "id": "siis-2026-taiwan-rsj",
+          "name": "上海市人社局",
+          "publisher": "上海国际问题研究院",
+          "url": "https://rsj.sh.gov.cn/tzpgg_17408/20261118/t0035_1444802.html",
+          "salary": "见公告",
+          "status": "open",
+          "publishedAt": "2026-11-19",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    },
+    {
+      "type": "enterprise",
+      "district": "福田区",
+      "category": "销售",
+      "industry": "互联网",
+      "education": "本科",
+      "experience": "1–3年",
+      "salary": "12–20K",
+      "salaryMin": 12000,
+      "salaryMax": 20000,
+      "deadline": "",
+      "demo": true,
+      "color": "#7048b2",
+      "updatedAt": "2026-11-29",
+      "tags": [
+        "企业销售",
+        "客户管理"
+      ],
+      "duties": [
+        "了解行业客户的数据服务需求并制定年度合作计划。"
+      ],
+      "requirements": [
+        "具备企业客户服务或销售经验，熟悉商机管理。"
+      ],
+      "changes": [],
+      "publicInfo": null,
+      "id": "sales",
+      "title": "行业客户经理",
+      "company": "云栖数科",
+      "city": "深圳",
+      "logo": "云",
+      "sources": [
+        {
+          "id": "demo-sales-employer",
+          "name": "企业招聘页",
+          "publisher": "云栖数科",
+          "url": "",
+          "salary": "12–20K",
+          "status": "open",
+          "publishedAt": "2026-11-25",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        },
+        {
+          "id": "demo-sales-feed",
+          "name": "合作职位库",
+          "publisher": "示例合作方",
+          "url": "",
+          "salary": "综合月薪 14–22K",
+          "status": "open",
+          "publishedAt": "2026-11-23",
+          "checkedAt": "2026-11-29",
+          "baseSalary": "未披露"
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "sample-1",
+      "jobId": "analyst",
+      "company": "云栖数科",
+      "category": "数据分析",
+      "city": "杭州",
+      "type": "面试",
+      "rounds": 2,
+      "responseDays": 3,
+      "body": "案例题围绕电商转化率，先写 SQL，再向业务负责人解释指标。面试后第三天收到了反馈。",
+      "date": "2026-11-20",
+      "source": "演示投稿",
+      "demo": true
+    },
+    {
+      "id": "sample-2",
+      "jobId": "product",
+      "company": "弧光科技",
+      "category": "产品经理",
+      "city": "杭州",
+      "type": "在职",
+      "body": "日常工作包括客户访谈和需求排期。大版本发布前需要和研发团队一起验收，建议面试时问清版本节奏。",
+      "date": "2026-11-20",
+      "source": "演示投稿",
+      "demo": true
+    },
+    {
+      "id": "sample-3",
+      "jobId": "sales",
+      "company": "云栖数科",
+      "category": "销售",
+      "city": "深圳",
+      "type": "在职",
+      "body": "在深圳团队主要跟进企业客户，收入里有季度提成。目标行业和交付团队的资源会影响工作安排。",
+      "date": "2026-11-20",
+      "source": "演示投稿",
+      "demo": true
+    },
+    {
+      "id": "sample-4",
+      "jobId": "design",
+      "company": "原点设计",
+      "category": "设计",
+      "city": "上海",
+      "type": "面试",
+      "body": "带了两份项目作品，第二轮主要复盘可用性测试中的取舍。沟通时可以提前确认是否需要现场作业。",
+      "date": "2026-11-20",
+      "source": "演示投稿",
+      "demo": true
+    },
+    {
+      "id": "sample-5",
+      "jobId": "product",
+      "company": "弧光科技",
+      "category": "产品经理",
+      "city": "杭州",
+      "type": "面试",
+      "rounds": 2,
+      "takeHome": "约 2 小时",
+      "body": "两轮业务面，第一轮围绕产品案例追问。书面题可以使用脱敏案例，约两小时完成。",
+      "date": "2026-11-20",
+      "source": "演示投稿",
+      "demo": true
+    },
+    {
+      "id": "sample-6",
+      "jobId": "java",
+      "company": "青屿云计算",
+      "category": "研发",
+      "city": "深圳",
+      "type": "在职",
+      "body": "有独立的值班安排，服务上线前需要完成性能测试和回滚演练。",
+      "date": "2026-11-20",
+      "source": "演示投稿",
+      "demo": true
+    }
+  ]
+}

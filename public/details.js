@@ -134,7 +134,7 @@ function reviewCard(review, e) {
   return `<article class="dt-review">
     <div class="dt-split"><div class="dt-flex"><span class="dt-avatar">${review.type === '面试' ? '面' : '职'}</span><div><strong>匿名${review.type === '面试' ? '面试者' : '员工'}</strong><small>${e([review.city || '城市未披露', review.category || '岗位未披露'].join(' · '))}</small></div></div><span class="dt-badge">${e(review.type || '体验')}经历</span></div>
     <p>${e(review.body || '')}</p>${facts.length ? `<ul class="dt-facts">${facts.map(fact => `<li>${e(fact)}</li>`).join('')}</ul>` : ''}
-    <footer><span>体验于 ${e(dateText(review.date))}</span><span>${e(review.source || '用户投稿')}${review.demo ? ' · 示例评价' : ''}</span></footer>
+    <footer><span>体验于 ${e(dateText(review.date))}</span><span>${external(review.sourceUrl, (review.source || '来源') + ' · 原文', e, 'dt-inline-link') || e(review.source || '用户投稿')}${review.demo ? ' · 示例评价' : ''}</span></footer>
   </article>`;
 }
 

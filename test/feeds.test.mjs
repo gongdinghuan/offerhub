@@ -87,3 +87,15 @@ test('a platform snapshot is logged like a feed run so its last import time is v
   assert.equal(boss.automatic, false);
   assert.equal(lastAttempt(db), null, 'an imported snapshot cannot suppress a missed automatic refresh');
 });
+
+test('freshness follows the last successful check and a retry only reads the requested boards', async t => {
+  const db = database(t);
+  const record = db.prepare('INSERT INTO catalog_runs(feed,checked_at,result) VALUES(?,?,?)');
+  record.run('scopely','2026-11-28T11:59:00.000Z','{}');
+  record.run('scopely','2026-11-29T11:59:00.000Z','失败：HTTP 503');
+  record.run('zennioptical','2026-11-29T11:00:00.000Z','{}');
+  record.run('boss','2026-11-01T00:00:00.000Z','{}');
+  const states = Object.fromEntries(feedHealth(db,Date.parse('2026-11-29T12:00:00Z')).map(row=>[row.board,row.freshness]));
+  assert.deepEqual([states.scopely,states.zennioptical,states.boss,states.veeva],['overdue','recent','manual','never']);
+  assert.deepEqual((await refresh(db,['veeva','veeva'],fetcher())).map(row=>row.board),['veeva']);
+});

@@ -3,11 +3,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { initCatalog, getCatalog, handleCatalog } from './lib/catalog.mjs';
+import { initCatalog, getCatalog, handleCatalog, catalogVersion } from './lib/catalog.mjs';
 import { initPersonal, currentUser, handlePersonal } from './lib/personal.mjs';
 import { handleAdmin } from './lib/admin.mjs';
 import { createLimiter } from './lib/throttle.mjs';
-import { refresh, lastAttempt } from './lib/feeds.mjs';
+import { refresh, feedHealth } from './lib/feeds.mjs';
 import { createSchedule } from './lib/schedule.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -47,8 +47,8 @@ export function createApp({ database = process.env.OFFERHUB_DB || resolve(root, 
   initCatalog(db);
   // Every feed the server can reach is brought in once a day. A start after a missed day catches up;
   // OFFERHUB_SYNC_AT=off leaves the timing to an external scheduler calling the CLI instead.
-  const schedule = createSchedule({ at: syncAt, run: async () => ({ results: await refresh(db) }), log: (reason, last) => console.log('刷新', reason, JSON.stringify(last)) })
-    .start(lastAttempt(db));
+  const schedule = createSchedule({ at: syncAt, run: async (_reason, selected) => ({ results: await refresh(db, selected) }), log: (reason, last) => console.log('刷新', reason, JSON.stringify(last)) })
+    .start(feedHealth(db));
   const limiter = createLimiter({...defaultLimits, ...limits});
   // Returns the retry delay for requests that exceed a limit, and the key to clear after a successful sign-in.
   async function limitRequest(req, user, pathname, readJson) {
@@ -88,7 +88,8 @@ export function createApp({ database = process.env.OFFERHUB_DB || resolve(root, 
         const ctx = {db,user,send,pathname,schedule:schedule.state,readJson:() => (body ??= readJson(req, limit))};
         const limitHit = await limitRequest(req, user, pathname, ctx.readJson);
         if (limitHit?.retryAfter) return send(res,429,{error:limitHit.message},{'Retry-After':String(limitHit.retryAfter)});
-        if (req.method === 'GET' && pathname === '/api/catalog') return send(res,200,getCatalog(db));
+        if (req.method === 'GET' && pathname === '/api/catalog/version') return send(res,200,{version:catalogVersion(db)});
+        if (req.method === 'GET' && pathname === '/api/catalog') return send(res,200,getCatalog(db,true));
         if (await handlePersonal(req,res,ctx) || await handleCatalog(req,res,ctx) || await handleAdmin(req,res,ctx)) {
           if (limitHit?.account && /^\/api\/auth\/(login|register)$/.test(pathname) && res.statusCode < 300) limiter.reset('authAccount', limitHit.account);
           return;
@@ -109,7 +110,11 @@ export function createApp({ database = process.env.OFFERHUB_DB || resolve(root, 
       else res.end();
     }
   });
-  server.once('close',()=>{schedule.stop();db.close();});
+  server.once('close',()=>{
+    const pending = schedule.stop();
+    if (pending) pending.then(() => db.close(), () => db.close());
+    else db.close();
+  });
   return {server,db};
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

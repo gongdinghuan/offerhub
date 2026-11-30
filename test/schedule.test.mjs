@@ -14,10 +14,58 @@ test('the next run is the next Beijing clock time, never the present moment', ()
   for (const bad of ['25:00', '12:60', '3pm', '', null]) assert.throws(() => parseClock(bad), /HH:MM/, String(bad));
 });
 
-test('a day without any attempt counts as missed', () => {
+test('a refresh before the latest Beijing appointment does not cover that appointment', () => {
   assert.equal(missedWindow(null, at('2026-11-29T19:30:00Z')), true);
   assert.equal(missedWindow('2026-11-28T19:30:00.000Z', at('2026-11-29T19:30:00Z')), true, 'exactly 24 hours');
-  assert.equal(missedWindow('2026-11-28T19:30:00.001Z', at('2026-11-29T19:30:00Z')), false);
+  assert.equal(missedWindow('2026-11-29T19:29:59.999Z', at('2026-11-29T19:30:00Z')), true);
+  assert.equal(missedWindow('2026-11-29T19:30:00.000Z', at('2026-11-29T19:31:00Z')), false);
+});
+
+test('automatic retries are bounded, narrow to failed boards, and leave the daily clock in place', async () => {
+  const runs = [];
+  const h = harness({ at: '03:30', run: async (reason, boards) => {
+    runs.push([reason, boards]);
+    const requested = boards || ['scopely','veeva'];
+    return {results: requested.map(board => ({board, error:board === 'veeva' ? 'HTTP 503' : null}))};
+  } });
+  h.schedule.start('2026-11-29T09:00:00Z');
+  const first = [...h.timers.keys()][0];
+  await h.fire(first);
+  const daily = h.schedule.state().nextAt;
+  for (const delay of [5*60000, 30*60000]) {
+    const next = [...h.timers].find(([,entry])=>entry.delay === delay);
+    assert.ok(next);
+    await h.fire(next[0]);
+  }
+  assert.deepEqual(runs, [['scheduled', undefined],['retry',['veeva']],['retry',['veeva']]]);
+  assert.equal(h.timers.size, 1);
+  assert.equal(h.schedule.state().nextAt, daily);
+});
+
+test('startup heals failed or missed automatic sources and leaves healthy and manual ones alone', async () => {
+  let requested;
+  const h = harness({at:'03:30',run:async (_reason, boards)=>{requested=boards;return {results:[]};}});
+  h.schedule.start([
+    {board:'old',automatic:true,lastSuccessAt:'2026-11-28T19:29:00Z'},
+    {board:'error',automatic:true,lastSuccessAt:'2026-11-29T09:00:00Z',lastError:'timeout'},
+    {board:'ok',automatic:true,lastSuccessAt:'2026-11-29T09:00:00Z'},
+    {board:'manual',automatic:false,lastSuccessAt:null}
+  ]);
+  await h.fire([...h.timers].find(([,e])=>e.delay===20000)[0]);
+  assert.deepEqual(requested,['old','error']);
+  assert.equal(h.timers.size,1);
+});
+
+test('stopping during a failed run drains it without scheduling a retry', async () => {
+  let finish;
+  const h = harness({at:'03:30',run:()=>new Promise(resolve=>{finish=resolve;})});
+  h.schedule.start('2026-11-29T09:00:00Z');
+  const run = h.fire([...h.timers.keys()][0]);
+  const stopped = h.schedule.stop();
+  finish({results:[{board:'veeva',error:'timeout'}]});
+  await Promise.all([run,stopped]);
+  assert.equal(h.timers.size,0);
+  assert.equal(h.schedule.state().nextAt,null);
 });
 
 // A controllable clock and timer table stand in for the real ones.

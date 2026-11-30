@@ -11,6 +11,9 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g,ch => ({'&':'&amp;',
 let filter = {};
 let visibleCount = 12;
 let toastTimer;
+let catalogRequest = 0;
+let checkingVersion = false;
+let displayedVersion;
 
 async function api(path, options = {}) {
   const headers = { ...options.headers };
@@ -65,7 +68,16 @@ const app = {
   jobs:[],reviews:[],me:{user:null,tracks:[],notifications:[],profile:{},history:[]},
   root,api,esc,icon,toast,modal,navigate,rerender:()=>render(),
   refreshMe:async()=>{app.me=await api('/api/me');updateAccount();return app.me;},
-  refreshCatalog:async()=>{const data=await api('/api/catalog');app.jobs=data.jobs;app.reviews=data.reviews;return data;},
+  refreshCatalog:async()=>{
+    const request = ++catalogRequest;
+    const data = await api('/api/catalog');
+    if (request === catalogRequest) {
+      app.jobs = data.jobs;
+      app.reviews = data.reviews;
+      app.catalogVersion = data.version;
+    }
+    return data;
+  },
   toggleSaved:id=>toggleSaved(app,id),openTrack:id=>openTrack(app,id),openAuth:fn=>openAuth(app,fn)
 };
 
@@ -164,6 +176,7 @@ function discover() {
   if(more)more.onclick=()=>{visibleCount+=12;render();};
 }
 function render() {
+  displayedVersion = app.catalogVersion;
   const raw = location.hash.slice(1) || 'discover';
   const [route,query] = raw.split('?');
   const params = new URLSearchParams(query);
@@ -187,6 +200,22 @@ function render() {
   for(const key of ['ended','realOnly']) if(filter[key])filter[key]=filter[key]==='true';
   discover();
 }
+// Check only the revision while a public view is open. Preserve drafts and focused controls.
+async function checkCatalogVersion() {
+  const publicView = () => !/^#(?:admin|me|personal)(?:[/#?]|$)/.test(location.hash);
+  const canRedraw = () => !document.hidden && publicView() && !document.querySelector('dialog[open]')
+    && !root.contains(document.activeElement)
+    && ![...root.querySelectorAll('input:not([type=hidden]),textarea')].some(el => el.value !== el.defaultValue);
+  if (checkingVersion || app.catalogVersion === undefined || !canRedraw()) return;
+  checkingVersion = true;
+  try {
+    const {version} = await api('/api/catalog/version');
+    if (version !== app.catalogVersion) await app.refreshCatalog();
+    if (displayedVersion !== app.catalogVersion && canRedraw()) render();
+  } catch {
+    // A temporary disconnect leaves the last displayed catalog available until the next check.
+  } finally { checkingVersion = false; }
+}
 async function load(){
   try{
     await Promise.all([app.refreshCatalog(),app.refreshMe()]);
@@ -197,5 +226,7 @@ async function load(){
   }
 }
 window.addEventListener('hashchange',()=>{visibleCount=12;render();window.scrollTo(0,0);});
+document.addEventListener('visibilitychange',checkCatalogVersion);
+window.setInterval(checkCatalogVersion,60000);
 document.querySelector('.skip').onclick=e=>{e.preventDefault();root.focus();};
 load();

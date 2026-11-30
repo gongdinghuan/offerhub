@@ -7,6 +7,7 @@ import { initPersonal, setAdmin } from '../lib/personal.mjs';
 import { boards, refresh } from '../lib/feeds.mjs';
 import { importPartnerReviews } from '../lib/import-reviews.mjs';
 import { importBoss } from '../lib/import-boss.mjs';
+import { listPartitions, readHistory } from '../lib/history.mjs';
 
 const path=process.env.OFFERHUB_DB||fileURLToPath(new URL('../runtime/offerhub.sqlite',import.meta.url));
 if(path!==':memory:') mkdirSync(dirname(resolve(path)),{recursive:true});
@@ -14,7 +15,7 @@ const db=new DatabaseSync(path);
 db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000');
 initPersonal(db);
 initCatalog(db);
-const [command,first,second]=process.argv.slice(2);
+const [command,first,second,third]=process.argv.slice(2);
 try {
   switch(command) {
     case 'import': {
@@ -49,6 +50,13 @@ try {
       }
       break;
     }
+    case 'partitions':
+      console.table(listPartitions(db));
+      break;
+    case 'history':
+      if (!first) throw new Error('请指定北京时间月份 YYYY-MM，可选来源和来源记录编号');
+      console.log(JSON.stringify(readHistory(db,{month:first,feed:second,id:third,limit:100}), null, 2));
+      break;
     case 'runs':
       console.table(db.prepare('SELECT feed,checked_at,result FROM catalog_runs ORDER BY id DESC LIMIT 50').all());
       break;
@@ -75,6 +83,8 @@ node scripts/catalog.mjs import-reviews <file.json>    导入合作来源的待�
 node scripts/catalog.mjs admin <用户名> on|off          授予或撤销网页后台权限（不带 on|off 只查询）
 node scripts/catalog.mjs sync [${boards().join('|')}]  刷新指定来源或全部自动来源
 node scripts/catalog.mjs runs                        查看刷新记录
+node scripts/catalog.mjs partitions                  列出已创建的月分片和观测数
+node scripts/catalog.mjs history YYYY-MM [来源] [编号]  读取该月最近 100 条匹配观测
 node scripts/catalog.mjs pending                     查看待审核投稿
 node scripts/catalog.mjs review <id> published|rejected
 node scripts/catalog.mjs duplicates                  查看同名同单位同城的疑似重复项

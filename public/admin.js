@@ -23,24 +23,25 @@ const feedNames = {
 };
 function countsText(counts, board) {
   const labels = { added: '新增', updated: '更新', pending: board === 'partner-reviews' ? '送审' : '疑似重复待核对', unchanged: '内容无变化',
-    closed: '已结束渠道', detailsFetched: '详情读取成功', detailsFailed: '详情读取失败' };
+    archivedOnly:'仅归档的较早记录', closed: '已结束渠道', detailsFetched: '详情读取成功', detailsFailed: '详情读取失败' };
   return Object.entries(labels).filter(([key]) => Number.isInteger(counts[key])).map(([key, label]) => label + ' ' + counts[key]).join('，');
 }
 function runText(run) {
   try { return countsText(JSON.parse(run.result), run.feed) || '已完成'; }
   catch { return run.result; }
 }
-const runReasons = { scheduled: '定时', 'catch-up': '补跑', manual: '手动' };
+const runReasons = { scheduled: '定时', 'catch-up': '补跑', retry: '重试', manual: '手动' };
+const freshnessLabels = { never: '暂无成功记录', overdue: '已满 24 小时', recent: '近 24 小时内', manual: '按需导入' };
 
 function syncStatus(state, e) {
   const s = state.schedule;
   const timing = !s?.enabled
     ? '定时刷新已关闭。启动时设置 <code>OFFERHUB_SYNC_AT=HH:MM</code> 可开启，也可运行 <code>node scripts/catalog.mjs sync</code> 手动刷新。'
-    : `每天 <b>${e(s.at)}</b>（北京时间）刷新企业职位和公招公告，下次 ${e(when(s.nextAt))}。服务错过刷新时间后启动会补跑一次。`;
+    : `每天 <b>${e(s.at)}</b>（北京时间）刷新企业职位和公招公告，下次 ${e(when(s.nextAt))}。错过定时的来源会在启动后补跑。失败的来源会在 5 分钟后重试，仍失败时再等 30 分钟重试。${s.retryAt ? '下次重试 ' + e(when(s.retryAt)) + '。' : ''}`;
   const outcome = s?.last?.results ? s.last.results.map(row => `${feedNames[row.board] || row.board} ${row.error ? '失败（' + row.error + '）' : row.stale ? '跳过' : countsText(row, row.board)}`).join('；') : '';
   const last = s?.last ? `上次运行 ${e(when(s.last.at))}（${e(runReasons[s.last.reason] || s.last.reason)}）${s.last.error ? `，失败：${e(s.last.error)}` : e(outcome)}。` : '本次启动后还没有运行。';
   return `<section class="ad-card"><h2>同步状态</h2><p class="ad-muted">${timing}${s?.enabled ? last : ''}</p>
-    <table class="ad-table"><thead><tr><th>来源</th><th>方式</th><th>上次成功</th><th>最近错误</th></tr></thead><tbody>${state.health.map(row => `<tr class="${row.lastError ? 'bad' : ''}"><td>${e(feedNames[row.board] || row.board)}</td><td>${row.automatic ? '服务端定时' : '后台导入快照'}</td><td>${e(when(row.lastSuccessAt))}</td><td>${e(row.lastError || '—')}</td></tr>`).join('')}</tbody></table>
+    <table class="ad-table"><thead><tr><th>来源</th><th>方式</th><th>上次成功</th><th>更新状态</th><th>最近错误</th></tr></thead><tbody>${state.health.map(row => `<tr class="${row.lastError || row.freshness === 'overdue' ? 'bad' : ''}"><td>${e(feedNames[row.board] || row.board)}</td><td>${row.automatic ? '服务端定时' : '后台导入快照'}</td><td>${e(when(row.lastSuccessAt))}</td><td>${e(freshnessLabels[row.freshness] || '—')}</td><td>${e(row.lastError || '—')}</td></tr>`).join('')}</tbody></table>
     <p class="ad-muted">用户投稿和通过快照导入的合作方评价均在「待审评价」审核后发布。</p></section>`;
 }
 
@@ -90,10 +91,14 @@ function changes(state, e) {
 }
 
 function feeds(state, e) {
+  const months = state.partitions || [];
+  const history = `<section class="ad-card"><h2>采集历史</h2><p class="ad-muted">按北京时间的采集月份归档。一次观测对应一个来源记录在一次采集中的版本，首次迁移的存量记录标记为基线。</p>
+    <table class="ad-table"><thead><tr><th>月份</th><th>观测记录数</th></tr></thead><tbody>${months.map(row => `<tr><td>${e(row.month)}</td><td>${e(row.observations)}</td></tr>`).join('') || '<tr><td colspan="2">暂无历史记录</td></tr>'}</tbody></table></section>`;
   const form = (platform, example, submit) => `<form class="ad-form" data-import="${platform}"><label>选择快照文件<input type="file" name="file" accept="application/json,.json"></label><label>或粘贴 JSON<textarea name="snapshot" rows="6" required placeholder="${e(example)}" spellcheck="false"></textarea></label><div class="oh-error" role="alert"></div><button class="oh-primary" type="submit">${submit}</button></form>`;
   return `<section class="ad-card"><h2>刷新公开来源</h2><p class="ad-muted">${state.schedule?.enabled ? `每天 ${e(state.schedule.at)}（北京时间）自动刷新。` : '定时刷新已关闭。'}企业招聘板成功返回完整清单后，会将退出清单的职位渠道标为已结束。上海市人社局按公告增量收录，历史公告保留。各来源的刷新结果可在「概览」查看。</p>
     <div class="ad-actions">${state.boards.map(board => `<button class="oh-secondary" data-sync="${e(board)}">刷新 ${e(feedNames[board] || board)}</button>`).join('')}<button class="oh-primary" data-sync="">全部刷新</button></div></section>
-    <section class="ad-card"><h2>导入 BOSS 直聘职位</h2><p class="ad-muted">导入已登录浏览器中 boss-zp 连接器读取的职位快照。仅更新本批次出现的职位，同单位、同城、同名的记录会进入「疑似重复」。</p>
+    ${history}
+    <section class="ad-card"><h2>导入 BOSS 直聘职位</h2><p class="ad-muted">导入已登录浏览器中 boss-zp 连接器读取的职位快照。快照可包含 capturedAt 记录实际采集时间。仅更新本批次出现的职位，同单位、同城、同名的记录会进入「疑似重复」。</p>
     ${form('boss', '[{"jobId":"…","jobName":"…","companyName":"…"}]', '导入职位')}</section>
     <section class="ad-card"><h2>导入合作方评价</h2><p class="ad-muted">选择已取得使用权的评价快照，每批最多 500 条。单位、城市和岗位类别须与站内岗位一致。新增或修改的评价会进入「待审评价」，审核时可查看原文。</p>
     ${form('partner-reviews', JSON.stringify({sourceId:'partner-id',sourceName:'来源名称',reviews:[{externalId:'外部编号',sourceUrl:'https://example.com/reviews/1',jobId:'站内岗位编号',company:'用人单位',city:'城市',category:'岗位类别',type:'面试',date:'YYYY-MM',body:'评价正文'}]}, null, 2), '导入评价')}</section>`;
@@ -164,7 +169,7 @@ function bindImport(app, section, form) {
     let snapshot;
     try { snapshot = JSON.parse(paste.value.replace(/^\uFEFF/, '')); }
     catch { error.textContent = 'JSON 无法解析，请检查快照内容。'; return; }
-    const body = platform === 'boss' ? { platform, jobs: Array.isArray(snapshot) ? snapshot : snapshot?.jobs } : { platform, snapshot };
+    const body = { platform, snapshot };
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
     try {
@@ -222,7 +227,7 @@ export async function showAdmin(app, section = 'overview') {
   app.root.innerHTML = shell(app, section, '<p class="ad-empty-text">正在读取目录状态…</p>');
   const view = location.hash;
   const page = new URLSearchParams(view.split('?')[1] || '').get('page') || '1';
-  const query = ['reviews','duplicates','reports'].includes(section) ? '?' + new URLSearchParams({queue:section, page}) : '';
+  const query = ['reviews','duplicates','reports','feeds'].includes(section) ? '?' + new URLSearchParams({queue:section, page}) : '';
   let state;
   try { state = await app.api('/api/admin/state' + query); }
   catch (error) {

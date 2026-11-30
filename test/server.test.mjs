@@ -39,6 +39,9 @@ test('the console answers only to promoted accounts over HTTP and accepts larger
   assert.equal(imported.status, 200);
   assert.deepEqual((await imported.json()).counts, { added: 1, updated: 0, pending: 0, unchanged: 0 });
   const catalog = await (await request('/api/catalog')).json();
+  assert.equal((await (await request('/api/catalog/version')).json()).version,catalog.version);
+  const archive = await (await request('/api/admin/state?queue=feeds', {cookie})).json();
+  assert.ok(archive.partitions.some(part => part.observations > 0));
   const job = catalog.jobs.find(item => item.id === 'boss-https001');
   assert.deepEqual([job.city, job.district, job.salaryMax, job.sources[0].url], ['杭州', '西湖区', 12000, 'https://www.zhipin.com/job_detail/https001.html']);
   assert.equal((await request('/api/admin/import', { method: 'POST', cookie, body: { platform: 'other', jobs: [] } })).status, 400);

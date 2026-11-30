@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { initCatalog, getCatalog, recordChange } from '../lib/catalog.mjs';
 import { initPersonal } from '../lib/personal.mjs';
 import { syncPublic } from '../lib/import-public.mjs';
+import { readHistory } from '../lib/history.mjs';
 
 const base = 'https://rsj.sh.gov.cn/tzpgg_17408/';
 const first = '20261113/t0035_1444699.html';
@@ -59,6 +60,22 @@ test('broken listing or an error page is logged without inventing notices or ret
   await assert.rejects(syncPublic(db, fromPages([first], { [first]: '<html>维护</html>' })), /公告正文/);
   assert.deepEqual(getCatalog(db), before);
   assert.equal(db.prepare('SELECT count(*) AS n FROM catalog_runs WHERE feed=?').get('sh-public').n, 2);
+});
+
+test('同一毫秒的冲突公招批次以首次成功为准，较早的数据仍可按月追溯', async t => {
+  const db = database(t);
+  const now = Date.parse('2025-09-01T01:00:00Z');
+  t.mock.timers.enable({apis:['Date'],now});
+  const load = title => syncPublic(db,fromPages([first],{[first]:article(title)}));
+  await load('第一份公告');
+  assert.ok((await load('同一时刻的其他数据')).stale);
+  t.mock.timers.setTime(now - 2 * 86400000);
+  assert.ok((await load('前一月的公告')).stale);
+  assert.equal(getCatalog(db).jobs.find(j=>j.sources.some(s=>s.url===base+first)).title,'第一份公告');
+  const archived = month => readHistory(db,{month,feed:'sh-public',id:'sh-public-1444699'});
+  assert.equal(archived('2025-09').length,1);
+  assert.equal(archived('2025-09')[0].data.title,'第一份公告');
+  assert.equal(archived('2025-08')[0].data.title,'前一月的公告');
 });
 
 test('only explicit row-level positions and deadlines are mapped, and a date used for qualifications is ignored', async t => {

@@ -4,8 +4,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initCatalog, importCatalog, mergeCandidate, moderate } from '../lib/catalog.mjs';
 import { initPersonal, setAdmin } from '../lib/personal.mjs';
-import { feeds, syncGreenhouse } from '../lib/import-greenhouse.mjs';
-import { syncVeeva } from '../lib/import-lever.mjs';
+import { boards, refresh } from '../lib/feeds.mjs';
+import { importPartnerReviews } from '../lib/import-reviews.mjs';
 import { importBoss } from '../lib/import-boss.mjs';
 
 const path=process.env.OFFERHUB_DB||fileURLToPath(new URL('../runtime/offerhub.sqlite',import.meta.url));
@@ -27,6 +27,11 @@ try {
       console.log(importBoss(db,JSON.parse(readFileSync(first,'utf8').replace(/^\uFEFF/,''))));
       break;
     }
+    case 'import-reviews': {
+      if(!first) throw new Error('请指定合作来源的评价快照 JSON 文件');
+      console.log(importPartnerReviews(db,JSON.parse(readFileSync(first,'utf8').replace(/^\uFEFF/,''))));
+      break;
+    }
     case 'admin': {
       // With a name only the account is listed; add on|off to grant or revoke the console.
       if(first && !second) {
@@ -38,9 +43,9 @@ try {
       console.log(setAdmin(db,first||'',second==='on')?'已设为管理员':'已取消管理员'); break;
     }
     case 'sync': {
-      for(const board of first?[first]:[...Object.keys(feeds),'veeva']) {
-        try {console.log(board,board==='veeva'?await syncVeeva(db):await syncGreenhouse(db,board));}
-        catch(error) {process.exitCode=1; console.error(board,error.message);}
+      for(const {board,error,...counts} of await refresh(db,first)) {
+        if(error) { process.exitCode=1; console.error(board,error); }
+        else console.log(board,counts);
       }
       break;
     }
@@ -66,8 +71,9 @@ try {
     default:
       console.log(`node scripts/catalog.mjs import <file.json>         导入经核对的岗位、评价或公招更正
 node scripts/catalog.mjs import-boss <file.json>       导入 boss-zp 连接器采集的 BOSS 直聘职位快照
+node scripts/catalog.mjs import-reviews <file.json>    导入合作来源的待审评价
 node scripts/catalog.mjs admin <用户名> on|off          授予或撤销网页后台权限（不带 on|off 只查询）
-node scripts/catalog.mjs sync [zennioptical|scopely|veeva] 从公开招聘板刷新职位
+node scripts/catalog.mjs sync [${boards().join('|')}]  刷新指定来源或全部自动来源
 node scripts/catalog.mjs runs                        查看刷新记录
 node scripts/catalog.mjs pending                     查看待审核投稿
 node scripts/catalog.mjs review <id> published|rejected

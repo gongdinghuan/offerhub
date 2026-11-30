@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { initCatalog, getCatalog } from '../lib/catalog.mjs';
+import { initCatalog, getCatalog, recordChange } from '../lib/catalog.mjs';
+import { initPersonal } from '../lib/personal.mjs';
 import { syncPublic } from '../lib/import-public.mjs';
 
 const base = 'https://rsj.sh.gov.cn/tzpgg_17408/';
@@ -67,4 +68,20 @@ test('only explicit row-level positions and deadlines are mapped, and a date use
   assert.equal(result.added, 2);
   const jobs = getCatalog(db).jobs.filter(j => j.sources.some(s => s.url === base+first));
   assert.deepEqual(jobs.map(j=>[j.title,j.publicInfo.code,j.publicInfo.major,j.deadline]),[['统计岗','AB01','统计学',''],['科研岗','AB02','物理','']]);
+});
+
+test('an official UUID URL and a registration interval with omitted year retain the right deadline; editor corrections survive a refresh', async t => {
+  const db = database(t);
+  initPersonal(db);
+  const path = '20261113/abcdef1234567890abcdef1234567890.html';
+  const load = fromPages([path], {[path]:article('某单位公开招聘', '<p>网上报名时间从2026年11月11日10:00 －11月18日12:00止。</p>')});
+  await syncPublic(db,load);
+  const entry = () => getCatalog(db).jobs.find(j=>j.sources.some(s=>s.url===base+path));
+  assert.equal(entry().deadline,'2026-11-18T12:00:00+08:00');
+  recordChange(db,entry().id,{id:'extend',body:'经核对延长报名'},{deadline:'2026-11-23',publicInfo:{major:'统计'}});
+  await syncPublic(db,load);
+  assert.equal(entry().deadline,'2026-11-23');
+  assert.equal(entry().publicInfo.major,'统计');
+  await assert.rejects(syncPublic(db,fromPages([path,first],{[path]:article('另一标题'),[first]:'网络维护'})),/公告正文/);
+  assert.equal(entry().title,'某单位公开招聘');
 });

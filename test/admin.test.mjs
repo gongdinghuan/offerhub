@@ -23,7 +23,7 @@ function fixture(t) {
     let result;
     const req = { method, url: path, headers: {} };
     try {
-      await handleAdmin(req, {}, { db, user: users[who], pathname: path, readJson: () => body, send: (_, status, data) => { result = { status, data }; } });
+      await handleAdmin(req, {}, { db, user: users[who], pathname: new URL(path, 'http://localhost').pathname, readJson: () => body, send: (_, status, data) => { result = { status, data }; } });
     } catch (error) { if (!error.status) throw error; result = { status: error.status, data: { error: error.message } }; }
     return result;
   };
@@ -106,6 +106,24 @@ test('a public correction filed from the console keeps the old values and notifi
   assert.equal(state.publicJobs.find(job => job.id === id).deadline, '2026-12-11');
 });
 
+test('operators can inspect the original source of candidates beyond the first hundred', async t => {
+  const { db, call } = fixture(t);
+  const original = getCatalog(db).jobs.find(job => job.id === 'product');
+  const insert = db.prepare('INSERT INTO duplicate_candidates VALUES (?,?,?)');
+  for (let i = 1; i <= 101; i++) {
+    insert.run('candidate-'+i, original.id, JSON.stringify({...original, id:'candidate-'+i,
+      sources:[{...original.sources[0], id:'incoming-'+i, url:'https://example.com/jobs/'+i, name:'职位原文'}]}));
+  }
+  const get = async page => (await call('GET', '/api/admin/state?queue=duplicates&page='+page, 'admin')).data;
+  assert.equal((await get(1)).duplicates.length, 100);
+  const second = await get(2);
+  assert.equal(second.counts.duplicates, 101);
+  assert.deepEqual(second.pagination, {page:2, pages:2, limit:100});
+  assert.equal(second.duplicates[0].channels[0].url, 'https://example.com/jobs/101');
+  assert.equal((await call('POST','/api/admin/duplicates','admin',{incoming:'candidate-101',decision:'separate'})).status, 200);
+  assert.equal((await get(2)).pagination.page, 1, 'the last page still works after resolving its last item');
+});
+
 test('a BOSS 直聘 snapshot maps list fields, skips bad rows and never closes listings missing later', t => {
   const { db } = fixture(t);
   const jobs = fromBoss(snapshot, new Map(), '2026-11-29T08:00:00.000Z');
@@ -121,17 +139,40 @@ test('a BOSS 直聘 snapshot maps list fields, skips bad rows and never closes l
 
   assert.deepEqual(importBoss(db, snapshot), { added: 2, updated: 0, pending: 0, unchanged: 0 });
   const first = getCatalog(db).jobs.find(job => job.id === 'boss-abc123DEF-_x');
-  assert.equal(first.updatedAt, '2026-11-29');
-  assert.equal(first.sources[0].checkedAt, '2026-11-29');
+  assert.match(first.updatedAt, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(first.sources[0].checkedAt, first.updatedAt);
   // A hand-written description and category survive a re-import; an unchanged record keeps its update time.
   db.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify({ ...first, duties: ['人工补全的职责'], category: '外贸' }), first.id);
   importBoss(db, snapshot.map(post => post && post.jobId === 'abc123DEF-_x' ? post : null));
   const again = getCatalog(db).jobs.find(job => job.id === 'boss-abc123DEF-_x');
   assert.deepEqual(again.duties, ['人工补全的职责']);
   assert.equal(again.category, '外贸');
-  assert.equal(again.updatedAt, '2026-11-29');
+  assert.equal(again.updatedAt, first.updatedAt);
   assert.equal(getCatalog(db).jobs.find(job => job.id === 'boss-second0000000').sources[0].status, 'open', 'a listing absent from the new snapshot stays open');
   const changed = importBoss(db, [{ ...snapshot[0], salary: '8-12K' }]);
   assert.equal(changed.updated, 1);
   assert.equal(getCatalog(db).jobs.find(job => job.id === 'boss-abc123DEF-_x').salaryMax, 12000);
+});
+
+test('administrators can import, inspect and moderate attributed partner reviews', async t => {
+  const { db, call } = fixture(t);
+  const { id: jobId, company, city, category } = getCatalog(db).jobs.find(job => job.id === 'product');
+  const row = { jobId, company, city, category, sourceUrl: 'https://example.com/interviews/13',
+    externalId: '13', type: '面试', date: '2025-04', body: '面试时讨论了此前项目中的具体决策。' };
+  const snapshot = { sourceId: 'sample-feed', sourceName: '测试来源', reviews: [row] };
+  const body = { platform: 'partner-reviews', snapshot };
+  const send = who => call('POST', '/api/admin/import', who, body);
+  assert.equal((await send('guest')).status, 401);
+  assert.equal((await send('member')).status, 403);
+  const imported = await send('admin');
+  assert.equal(imported.status, 200);
+  assert.deepEqual(imported.data.counts, { added: 1, updated: 0, pending: 1, unchanged: 0 });
+  const [pending] = imported.data.state.pendingReviews;
+  assert.equal(pending.sourceUrl, row.sourceUrl);
+  assert.equal(pending.source, snapshot.sourceName);
+  assert.equal(pending.job.id, jobId);
+  assert.equal(getCatalog(db).reviews.some(review => review.id === pending.id), false);
+  assert.equal((await call('POST', '/api/admin/reviews', 'admin', { id: pending.id, status: 'published' })).status, 200);
+  assert.equal((await send('admin')).data.counts.unchanged, 1);
+  assert.equal(getCatalog(db).reviews.find(review => review.id === pending.id).sourceUrl, row.sourceUrl);
 });
